@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmBot AI - Your Agricultural Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: 
+                radial-gradient(ellipse at top, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, rgba(5, 150, 105, 0.15) 0%, transparent 50%),
+                linear-gradient(135deg, #0a0e27 0%, #1a1f3a 25%, #0f172a 50%, #1e293b  75%, #0f172a 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(34, 197, 94, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(5, 150, 105, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: gradientShift 20s ease-in-out infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .bg-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(16, 185, 129, 0.3);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(-10px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-10px) translateX(10px);
+                opacity: 0;
+            }
+        }
+
+        /* Header */
+        .header {
+            padding: 30px 20px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.6), transparent);
+            animation: headerShimmer 3s infinite;
+        }
+
+        @keyframes headerShimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 12px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 
+                0 8px 32px rgba(16, 185, 129, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            animation: logoGlow 4s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: iconShine 3s infinite;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 12px 48px rgba(16, 185, 129, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+        }
+
+        @keyframes iconShine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            50% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+            100% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+        }
+
+        .logo-text {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #10b981 0%, #34d399 50%, #6ee7b7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            animation: textGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.3)); }
+            50% { filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.6)); }
+        }
+
+        .tagline {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 18px;
+            font-weight: 300;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Chat Interface */
+        .chat-section {
+            padding: 50px 20px;
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-container {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 24px;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            backdrop-filter: blur(20px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            max-height: 600px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.3),
+                0 0 0 1px rgba(16, 185, 129, 0.1),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: containerFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes containerFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .chat-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.5), transparent);
+            animation: borderGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.3);
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 3px;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 85%;
+            animation: messageSlideIn 0.5s ease-out;
+        }
+
+        @keyframes messageSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .message.bot {
+            align-self: flex-start;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            flex-shrink: 0;
+            position: relative;
+            animation: avatarPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes avatarPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .bot-avatar {
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            box-shadow: 0 4px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .user-avatar {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 50%, #1e3a8a 100%);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .message-content {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 18px 24px;
+            border-radius: 20px;
+            line-height: 1.6;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .message-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            animation: messageShimmer 3s infinite;
+        }
+
+        @keyframes messageShimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(30, 64, 175, 0.3) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .welcome-message {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            padding: 80px 30px;
+            animation: welcomeFadeIn 1.5s ease-out;
+        }
+
+        @keyframes welcomeFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: bold;
+            color: white;
+            animation: iconFloat 4s ease-in-out infinite;
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.3);
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        /* Input Section */
+        .input-section {
+            padding: 30px;
+            border-top: 1px solid rgba(16, 185, 129, 0.1);
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-container {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            position: relative;
+        }
+
+        .input-field {
+            flex: 1;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(16, 185, 129, 0.2);
+            border-radius: 20px;
+            padding: 18px 24px;
+            color: #ffffff;
+            font-size: 16px;
+            resize: none;
+            min-height: 56px;
+            max-height: 140px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 
+                0 0 0 4px rgba(16, 185, 129, 0.2),
+                0 10px 40px rgba(16, 185, 129, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        .voice-btn, .send-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: bold;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .voice-btn::before, .send-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.6s ease;
+        }
+
+        .voice-btn:hover::before, .send-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 50%, #b45309 100%);
+            color: white;
+            box-shadow: 0 6px 24px rgba(245, 158, 11, 0.3);
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 12px 40px rgba(245, 158, 11, 0.4);
+        }
+
+        .voice-btn.recording {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 50%, #b91c1c 100%);
+            animation: recordingPulse 1.5s infinite;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+        }
+
+        @keyframes recordingPulse {
+            0%, 100% { 
+                transform: scale(1);
+                box-shadow: 0 0 30px rgba(239, 68, 68, 0.6);
+            }
+            50% { 
+                transform: scale(1.1);
+                box-shadow: 0 0 50px rgba(239, 68, 68, 0.8);
+            }
+        }
+
+        .send-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 50%, #047857 100%);
+            color: white;
+            box-shadow: 0 6px 24px rgba(16, 185, 129, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        /* Info Sections */
+        .info-section {
+            padding: 80px 20px;
+            border-top: 1px solid rgba(16, 185, 129, 0.1);
+            position: relative;
+        }
+
+        .info-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #10b981, transparent);
+        }
+
+        .info-card {
+            background: rgba(15, 23, 42, 0.4);
+            border-radius: 24px;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            animation: cardFloat 8s ease-in-out infinite;
+        }
+
+        .info-card:nth-child(even) {
+            animation-delay: -4s;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.6), transparent);
+            animation: cardShimmer 6s infinite;
+        }
+
+        @keyframes cardShimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .info-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, #10b981 0%, #34d399 50%, #6ee7b7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            animation: titleGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.3)); }
+            50% { filter: drop-shadow(0 0 20px rgba(16, 185, 129, 0.6)); }
+        }
+
+        .info-subtitle {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 32px 0 16px 0;
+            color: #34d399;
+            position: relative;
+            display: inline-block;
+        }
+
+        .info-subtitle::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, #10b981, transparent);
+            animation: underlineGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes underlineGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .info-text {
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .feature-item {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 32px;
+            border-radius: 20px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .feature-item:hover {
+            transform: translateY(-8px);
+            border-color: #10b981;
+            box-shadow: 
+                0 20px 60px rgba(16, 185, 129, 0.2),
+                0 0 0 1px rgba(16, 185, 129, 0.3);
+        }
+
+        .feature-item:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);
+            animation: iconRotate 10s linear infinite;
+        }
+
+        @keyframes iconRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .feature-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+        }
+
+        .feature-desc {
+            color: rgba(255, 255, 255, 0.75);
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .chat-section {
+                padding: 30px 15px;
+            }
+            
+            .input-container {
+                gap: 12px;
+            }
+            
+            .voice-btn, .send-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-card {
+                padding: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-particles"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">AI</div>
+                <div class="logo-text">FarmBot AI</div>
+            </div>
+            <div class="tagline">Your Intelligent Agricultural Assistant</div>
+        </div>
+
+        <!-- Chat Section -->
+        <div class="chat-section">
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="welcome-message">
+                        <div class="welcome-icon">F</div>
+                        <h3>Welcome to FarmBot AI!</h3>
+                        <p>Ask me anything about farming, crops, livestock, weather, or agricultural best practices.</p>
+                    </div>
+                </div>
+                
+                <div class="input-section">
+                    <div class="input-container">
+                        <textarea 
+                            class="input-field" 
+                            id="messageInput" 
+                            placeholder="Ask about crop diseases, soil health, weather forecasts, farming techniques..."
+                            rows="1"
+                        ></textarea>
+                        <button class="voice-btn" id="voiceBtn" title="Voice Input">MIC</button>
+                        <button class="send-btn" id="sendBtn" title="Send Message">SEND</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Sections -->
+        <div class="info-section">
+            <div class="info-card">
+                <div class="info-title">About FarmBot AI</div>
+                <div class="info-text">
+                    FarmBot AI is your comprehensive agricultural assistant designed to help farmers make informed decisions, 
+                    optimize crop yields, and solve farming challenges. Our AI combines the latest agricultural research 
+                    with real-time data to provide personalized recommendations for your farm.
+                </div>
+                <div class="info-text">
+                    Whether you're a seasoned farmer or just starting out, FarmBot AI offers expert guidance on everything 
+                    from soil management to pest control, weather planning to harvest optimization.
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-title">Key Features</div>
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <div class="feature-icon">C</div>
+                        <div class="feature-title">Crop Management</div>
+                        <div class="feature-desc">Get advice on planting schedules, crop rotation, fertilization, and harvest timing for optimal yields.</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">W</div>
+                        <div class="feature-title">Weather Insights</div>
+                        <div class="feature-desc">Receive weather forecasts and climate-based recommendations for your farming operations.</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">P</div>
+                        <div class="feature-title">Pest & Disease Control</div>
+                        <div class="feature-desc">Identify and manage crop diseases and pests with targeted treatment recommendations.</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">S</div>
+                        <div class="feature-title">Soil Health</div>
+                        <div class="feature-desc">Analyze soil conditions and get recommendations for improving soil fertility and structure.</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">L</div>
+                        <div class="feature-title">Livestock Care</div>
+                        <div class="feature-desc">Guidance on animal health, nutrition, breeding, and sustainable livestock management practices.</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">M</div>
+                        <div class="feature-title">Market Insights</div>
+                        <div class="feature-desc">Stay updated with crop prices, market trends, and strategies for maximizing farm profitability.</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-title">How to Use FarmBot AI</div>
+                
+                <div class="info-subtitle">Text Chat</div>
+                <div class="info-text">
+                    Type your farming questions in the chat box above. Be specific about your crops, location, 
+                    and farming conditions for the most accurate advice.
+                </div>
+
+                <div class="info-subtitle">Voice Input</div>
+                <div class="info-text">
+                    Click the microphone button to ask questions using your voice. Perfect for when you're 
+                    out in the field and need hands-free assistance.
+                </div>
+
+                <div class="info-subtitle">Smart Recommendations</div>
+                <div class="info-text">
+                    Our AI analyzes your questions and provides tailored recommendations based on current 
+                    agricultural best practices, local conditions, and scientific research.
+                </div>
+
+                <div class="info-subtitle">Follow-up Questions</div>
+                <div class="info-text">
+                    Feel free to ask follow-up questions or request clarification on any advice. 
+                    FarmBot AI remembers the context of your conversation for better assistance.
+                </div>
+            </div>
+
+            <div class="info-card">
+                <div class="info-title">Sample Questions</div>
+                <div class="info-text">Here are some examples of what you can ask FarmBot AI:</div>
+                
+                <div class="info-subtitle">Crop-Related Questions</div>
+                <div class="info-text">
+                    "What's the best time to plant tomatoes in my region?"<br>
+                    "My corn leaves are turning yellow, what could be wrong?"<br>
+                    "How much water do my soybeans need during flowering?"
+                </div>
+
+                <div class="info-subtitle">Soil & Fertilization</div>
+                <div class="info-text">
+                    "What fertilizer should I use for nitrogen-deficient soil?"<br>
+                    "How can I improve clay soil drainage?"<br>
+                    "When should I test my soil pH?"
+                </div>
+
+                <div class="info-subtitle">Pest Management</div>
+                <div class="info-text">
+                    "How do I identify and treat aphids on my crops?"<br>
+                    "What's an organic solution for controlling weeds?"<br>
+                    "My plants have white spots on leaves, what is it?"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.querySelector('.bg-particles');
+            const particleCount = 15;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 15 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        let isRecording = false;
+        
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const chatMessages = document.getElementById('chatMessages');
+
+        // Initialize particles
+        createParticles();
+
+        // Auto-resize textarea
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+        });
+
+        // Send message function
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                messageInput.value = '';
+                messageInput.style.height = 'auto';
+                
+                // Simulate bot response
+                setTimeout(() => {
+                    addBotResponse(message);
+                }, 1000);
+            }
+        }
+
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = `message-avatar ${sender}-avatar`;
+            avatarDiv.textContent = sender === 'user' ? 'U' : 'AI';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.textContent = text;
+            
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            // Remove welcome message if it exists
+            const welcomeMsg = chatMessages.querySelector('.welcome-message');
+            if (welcomeMsg) {
+                welcomeMsg.remove();
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Generate bot response
+        function addBotResponse(userMessage) {
+            const responses = {
+                'pest': "For pest management, I recommend integrated pest management (IPM) practices. First, identify the specific pest affecting your crops. Common solutions include beneficial insects, organic pesticides like neem oil, and crop rotation to break pest cycles.",
+                'soil': "Soil health is crucial for successful farming. I suggest getting a soil test to check pH, nutrients, and organic matter. Generally, adding compost improves soil structure and fertility. What specific soil issue are you facing?",
+                'weather': "Weather planning is essential for farming success. I can help you understand how weather patterns affect your crops. Are you looking for planting schedules, irrigation planning, or protection strategies for extreme weather?",
+                'crop': "Crop management involves many factors including variety selection, planting timing, fertilization, and harvest planning. Which crop are you growing and what specific aspect would you like help with?",
+                'default': "Thank you for your question! As your FarmBot AI assistant, I'm here to help with all aspects of farming. Could you provide more details about your specific situation so I can give you the most relevant advice?"
+            };
+            
+            let response = responses.default;
+            const lowerMessage = userMessage.toLowerCase();
+            
+            for (const [key, value] of Object.entries(responses)) {
+                if (key !== 'default' && lowerMessage.includes(key)) {
+                    response = value;
+                    break;
+                }
+            }
+            
+            addMessage(response, 'bot');
+        }
+
+        // Event listeners
+        sendBtn.addEventListener('click', sendMessage);
+        
+        messageInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Voice input simulation
+        voiceBtn.addEventListener('click', function() {
+            if (!isRecording) {
+                isRecording = true;
+                this.classList.add('recording');
+                this.textContent = 'REC';
+                
+                // Simulate voice recording
+                setTimeout(() => {
+                    isRecording = false;
+                    this.classList.remove('recording');
+                    this.textContent = 'MIC';
+                    messageInput.value = "How do I treat yellow leaves on my tomato plants?";
+                    messageInput.focus();
+                }, 2000);
+            } else {
+                isRecording = false;
+                this.classList.remove('recording');
+                this.textContent = 'MIC';
+            }
+        });
+    </script>
+</body>
+</html>
